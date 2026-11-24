@@ -5,5 +5,7 @@
       "--background-index",
       "--query-driver=**",
       "--compile-commands-dir=c:\\Users\\Pearc\\OneDrive - Heriot-Watt University\\Year 5\\Petri-Dish System\\code\\PDMS\\build"
-    ]
+    ],
+    "idf.port": "COM3",
+    "idf.flashType": "UART"
 }

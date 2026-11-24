@@ -1,2 +1,6 @@
 idf_component_register(SRCS "main.c"
-                    INCLUDE_DIRS ".")
+                            "stepper_direction_test_code.cpp"
+                            "Stepper_switch.cpp"
+                            "switch_test.cpp"
+                    INCLUDE_DIRS "."
+                    PRIV_REQUIRES esp_driver_gpio)
