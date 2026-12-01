@@ -15,6 +15,10 @@ void stepper_switch_test(void);
 // released. Does not drive the motor. Never returns.
 void switch_test(void);
 
+// Reads step counts typed into the serial monitor and moves the motor by
+// that many steps (negative = reverse). Never returns.
+void motor_control(void);
+
 #ifdef __cplusplus
 }
 #endif
