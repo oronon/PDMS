@@ -1,8 +1,8 @@
 // Stepper switch test (ESP-IDF C++)
 //
-// Steps continuously. When the button (GPIO21, active-low) is pressed, the
+// Steps continuously. When the button (GPIO15, active-low, internal pull-up) is pressed, the
 // direction is reversed for REVERSE_STEPS steps, then restored.
-// STEP on GPIO27, DIR on GPIO14.
+// STEP on GPIO13, DIR on GPIO12.
 
 #include "stepper_tests.h"
 
@@ -17,9 +17,9 @@ namespace {
 
 constexpr const char *TAG = "STEPPER_SWITCH";
 
-constexpr gpio_num_t STEP_PIN   = GPIO_NUM_27;
-constexpr gpio_num_t DIR_PIN    = GPIO_NUM_14;
-constexpr gpio_num_t BUTTON_PIN = GPIO_NUM_21;
+constexpr gpio_num_t STEP_PIN   = GPIO_NUM_13;
+constexpr gpio_num_t DIR_PIN    = GPIO_NUM_12;
+constexpr gpio_num_t BUTTON_PIN = GPIO_NUM_15;
 
 // Pulse timing (faster pulse rate for 1/16 microstepping)
 constexpr uint32_t STEP_HALF_PERIOD_US = 175;

@@ -5,7 +5,7 @@
 //            then set that point as position 0
 //    20   -> move 20 steps away from home
 //   -30   -> move 30 steps back towards home
-// STEP on GPIO27, DIR on GPIO14, home switch on GPIO21 (active-low).
+// STEP on GPIO13, DIR on GPIO12, home switch on GPIO15 (active-low, internal pull-up).
 // Console is UART0 (115200 baud).
 
 #include "stepper_tests.h"
@@ -25,18 +25,18 @@ namespace {
 
 constexpr const char *TAG = "MOTOR_CTRL";
 
-constexpr gpio_num_t STEP_PIN   = GPIO_NUM_27;
-constexpr gpio_num_t DIR_PIN    = GPIO_NUM_14;
-constexpr gpio_num_t SWITCH_PIN = GPIO_NUM_21;
+constexpr gpio_num_t STEP_PIN   = GPIO_NUM_13;
+constexpr gpio_num_t DIR_PIN    = GPIO_NUM_12;
+constexpr gpio_num_t SWITCH_PIN = GPIO_NUM_16;
 
 // DIR level that drives towards the home switch (1 = HIGH, 0 = LOW).
 // Positive step counts move away from home, so positions are >= 0.
-constexpr uint32_t HOME_LEVEL = 1;
+constexpr uint32_t HOME_LEVEL = 0;
 constexpr uint32_t AWAY_LEVEL = !HOME_LEVEL;
 
 // Pulse timing (suitable for 1/16 microstepping)
-constexpr uint32_t STEP_HALF_PERIOD_US = 500;
-constexpr uint32_t HOME_HALF_PERIOD_US = 500;
+constexpr uint32_t STEP_HALF_PERIOD_US = 250;
+constexpr uint32_t HOME_HALF_PERIOD_US = 250;
 constexpr uint32_t DIR_SETUP_US = 50;
 
 // Largest move accepted in one command
@@ -45,8 +45,12 @@ constexpr long MAX_STEPS = 1000000;
 // Homing gives up if the switch isn't reached within this many steps
 constexpr uint32_t MAX_HOMING_STEPS = 1000000;
 
-// Switch must read pressed on this many consecutive steps to count (debounce)
-constexpr uint32_t SWITCH_CONFIRM_READS = 3;
+// Debounce: when the switch first reads pressed, the motor pauses and the
+// switch must stay pressed for this long (checked every SWITCH_SAMPLE_US) to
+// count. Any released reading in that window is treated as noise and the
+// move carries on.
+constexpr uint32_t SWITCH_CONFIRM_US = 15000;  // 15 ms
+constexpr uint32_t SWITCH_SAMPLE_US = 100;
 
 // Busy-wait delays starve the idle task and trip the Task Watchdog, so yield
 // once every this many steps during long moves.
@@ -146,6 +150,26 @@ bool switchActivated()
     return gpio_get_level(SWITCH_PIN) == 0;
 }
 
+// Returns true only if the switch reads pressed now and stays pressed for
+// the whole SWITCH_CONFIRM_US window. Returns false immediately on any
+// released reading, so noise costs at most a brief pause in motion.
+bool switchConfirmed()
+{
+    if (!switchActivated()) {
+        return false;  // normal case: no delay at all
+    }
+    for (uint32_t t = 0; t < SWITCH_CONFIRM_US; t += SWITCH_SAMPLE_US) {
+        esp_rom_delay_us(SWITCH_SAMPLE_US);
+        if (!switchActivated()) {
+            // Noise. Yield so repeated false alarms can't starve the idle
+            // task and trip the Task Watchdog.
+            vTaskDelay(1);
+            return false;
+        }
+    }
+    return true;
+}
+
 void pulse(uint32_t halfPeriodUs)
 {
     gpio_set_level(STEP_PIN, 1);
@@ -169,13 +193,9 @@ uint32_t moveSteps(long steps)
 
     setDirection(towardsHome ? HOME_LEVEL : AWAY_LEVEL);
 
-    uint32_t pressedReads = 0;
     for (uint32_t i = 0; i < count; ++i) {
-        if (towardsHome) {
-            pressedReads = switchActivated() ? pressedReads + 1 : 0;
-            if (pressedReads >= SWITCH_CONFIRM_READS) {
-                return i;
-            }
+        if (towardsHome && switchConfirmed()) {
+            return i;
         }
         pulse(STEP_HALF_PERIOD_US);
 
@@ -192,10 +212,8 @@ void home()
     ESP_LOGI(TAG, "Homing...");
     setDirection(HOME_LEVEL);
 
-    uint32_t pressedReads = 0;
     for (uint32_t i = 0; i < MAX_HOMING_STEPS; ++i) {
-        pressedReads = switchActivated() ? pressedReads + 1 : 0;
-        if (pressedReads >= SWITCH_CONFIRM_READS) {
+        if (switchConfirmed()) {
             homed = true;
             position = 0;
             ESP_LOGI(TAG, "Home switch activated after %u steps. Position: 0", (unsigned)i);

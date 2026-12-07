@@ -1,6 +1,6 @@
 // Switch test (ESP-IDF C++)
 //
-// Polls the button on GPIO21 (internal pull-up, active-low) and prints to the
+// Polls the button on GPIO15 (internal pull-up, active-low) and prints to the
 // terminal whenever the switch is activated or released. Motor pins untouched.
 
 #include "stepper_tests.h"
@@ -15,7 +15,7 @@ namespace {
 
 constexpr const char *TAG = "SWITCH_TEST";
 
-constexpr gpio_num_t BUTTON_PIN = GPIO_NUM_21;
+constexpr gpio_num_t BUTTON_PIN = GPIO_NUM_15;
 
 constexpr uint32_t POLL_INTERVAL_MS = 10;
 // The level must stay unchanged for this long before it is accepted (debounce)

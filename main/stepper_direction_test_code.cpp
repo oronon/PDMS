@@ -1,6 +1,6 @@
 // v2 motor direction test (ESP-IDF C++)
 //
-// Drives the stepper continuously in one direction: STEP on GPIO27, DIR on GPIO14.
+// Drives the stepper continuously in one direction: STEP on GPIO13, DIR on GPIO12.
 
 #include "stepper_tests.h"
 
@@ -15,11 +15,11 @@ namespace {
 
 constexpr const char *TAG = "STEPPER_DIR";
 
-constexpr gpio_num_t STEP_PIN = GPIO_NUM_27;
-constexpr gpio_num_t DIR_PIN  = GPIO_NUM_14;
+constexpr gpio_num_t STEP_PIN = GPIO_NUM_13;
+constexpr gpio_num_t DIR_PIN  = GPIO_NUM_12;
 
 // 1 = HIGH, 0 = LOW
-constexpr uint32_t MOTOR_DIRECTION = 0;
+constexpr uint32_t MOTOR_DIRECTION = 1;
 
 // Pulse timing (suitable for 1/16 microstepping)
 constexpr uint32_t STEP_HIGH_US = 1000;
