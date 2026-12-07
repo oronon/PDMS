@@ -14,7 +14,7 @@ constexpr uint32_t DIR_SETUP_US = 50;
 
 // Home switch debounce: once it reads pressed, it must stay pressed for
 // SWITCH_CONFIRM_US (checked every SWITCH_SAMPLE_US) to count.
-constexpr uint32_t SWITCH_CONFIRM_US = 15000;
+constexpr uint32_t SWITCH_CONFIRM_US = 5000;  // 5 ms
 constexpr uint32_t SWITCH_SAMPLE_US = 100;
 
 } // namespace

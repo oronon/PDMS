@@ -17,8 +17,8 @@ public:
     };
 
     static constexpr Pose CATER = {0, 14750};
-    static constexpr Pose GRAB  = {1800, 16000};
-    static constexpr Pose IMAGE = {17000, 750};
+    static constexpr Pose GRAB  = {2250, 16450};
+    static constexpr Pose IMAGE = {17450, 1200};
 
     enum class Result { Done, Stopped, HomeNotFound };
 

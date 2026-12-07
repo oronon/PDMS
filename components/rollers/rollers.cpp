@@ -12,7 +12,7 @@ namespace {
 
 // Speed: one step every 2 x the half period
 constexpr uint32_t ROLL_HALF_PERIOD_US = 500;  // Roll Forth / Roll Back
-constexpr uint32_t SPIN_HALF_PERIOD_US = 333;  // Spin (1.5x the roll speed)
+constexpr uint32_t SPIN_HALF_PERIOD_US = 333;  // Spin (~1500 steps/s)
 
 // Time the drivers need after a DIR change before the next STEP
 constexpr uint32_t DIR_SETUP_US = 50;

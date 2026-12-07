@@ -11,21 +11,22 @@
 namespace {
 
 // Full speed: one step every 2 x HALF_PERIOD_US (suits 1/16 microstepping)
-constexpr uint32_t HALF_PERIOD_US = 167;  // 1.5x the original 250 us speed
+constexpr uint32_t HALF_PERIOD_US = 71;  // ~7000 steps/s
 
 // Starting at full speed from standstill can stall a loaded motor (it gets
 // pushed backwards until it catches up). So each move starts at
 // START_HALF_PERIOD_US and speeds up to full speed over RAMP_STEPS steps,
 // then slows down again over the last RAMP_STEPS steps.
 constexpr uint32_t START_HALF_PERIOD_US = 1000;
-constexpr uint32_t RAMP_STEPS = 800;
+constexpr uint32_t RAMP_STEPS = 500;
 
 // Homing gives up if a switch isn't reached within this many steps
 constexpr uint32_t MAX_HOMING_STEPS = 1000000;
 
 // Busy-wait stepping starves the idle task and trips the Task Watchdog, so
-// yield once every this many steps.
-constexpr uint32_t STEPS_PER_YIELD = 500;
+// yield (a 10 ms pause) once every this many steps. ~1 s apart at full
+// speed: well inside the 5 s watchdog, and rare enough not to jolt the motors.
+constexpr uint32_t STEPS_PER_YIELD = 5000;
 
 constexpr int MOTORS = 2;
 

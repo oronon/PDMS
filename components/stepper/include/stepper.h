@@ -32,7 +32,7 @@ public:
     void stepHigh();
     void stepLow();
 
-    // True if the home switch is pressed and stays pressed for 15 ms
+    // True if the home switch is pressed and stays pressed for 5 ms
     // (filters out electrical noise). Returns at once if not pressed.
     bool atHome() const;
 

@@ -18,7 +18,7 @@ constexpr uint32_t MOTION_STACK = 4096;
 // Auto mode timings
 constexpr TickType_t AUTO_SETTLE_TIME = pdMS_TO_TICKS(300);  // keep rolling after detection
 constexpr TickType_t AUTO_SPIN_TIME = pdMS_TO_TICKS(3000);
-constexpr TickType_t AUTO_IMAGE_TIME = pdMS_TO_TICKS(3000);
+constexpr TickType_t AUTO_IMAGE_TIME = pdMS_TO_TICKS(1000);
 
 Machine::Outcome toOutcome(Arm::Result r)
 {
@@ -103,7 +103,7 @@ Machine::Outcome Machine::execute(Function f)
 // Auto mode: process dishes one after another until BACK is pressed.
 //
 //   Cater -> Roll Back until a dish arrives, then 0.3 s more -> Grab -> Spin 3 s
-//         -> Image, hold 3 s -> Grab -> (back to Cater)
+//         -> Image, hold 1 s -> Grab -> (back to Cater)
 //
 // The arm homes first if it hasn't been homed since power-up.
 Machine::Outcome Machine::runAuto()
