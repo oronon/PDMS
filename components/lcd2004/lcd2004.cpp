@@ -43,7 +43,16 @@ esp_err_t Lcd2004::init()
     // Wait for the LCD to power up (>40 ms after Vcc reaches 4.5 V)
     vTaskDelay(pdMS_TO_TICKS(50));
 
-    // Reset into 4-bit mode (HD44780 datasheet, figure 24)
+    resync();
+    clear();
+    return ESP_OK;
+}
+
+void Lcd2004::resync()
+{
+    // Reset into 4-bit mode (HD44780 datasheet, figure 24). Works from any
+    // state, including half-way through a byte.
+    gpio_set_level(pins_.rs, 0);
     write4(0x03);
     esp_rom_delay_us(4500);
     write4(0x03);
@@ -54,9 +63,12 @@ esp_err_t Lcd2004::init()
 
     command(CMD_FUNCTION_SET);
     command(CMD_DISPLAY_ON);
-    clear();
     command(CMD_ENTRY_MODE);
-    return ESP_OK;
+
+    // Forget what each row shows, so the next writeLine redraws it
+    for (auto &row : shown_) {
+        memset(row, 0, COLS + 1);
+    }
 }
 
 void Lcd2004::clear()

@@ -22,6 +22,12 @@ public:
 
     void clear();
 
+    // Re-synchronises the LCD and redraws every row on the next writeLine.
+    // Electrical noise (e.g. from motor drivers) can make the LCD miss half
+    // a byte, after which everything shows as garbage; this recovers it.
+    // Takes ~5 ms and doesn't blank the screen.
+    void resync();
+
     // Writes `text` to a whole row, padded with spaces / truncated to 20
     // characters. Skips the write if the row already shows that text, so it
     // can be called every loop without flicker.

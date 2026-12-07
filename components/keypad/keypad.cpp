@@ -51,6 +51,34 @@ esp_err_t Keypad::init()
     return adc_oneshot_config_channel(adc_, channel_, &chanCfg);
 }
 
+Button Keypad::poll()
+{
+    // A reading must agree this many times in a row to count
+    constexpr int STABLE_POLLS = 3;
+
+    int raw = 0;
+    if (readRaw(&raw) != ESP_OK) {
+        return Button::None;
+    }
+
+    Button b = classify(raw);
+    if (b != candidate_) {
+        candidate_ = b;
+        stableCount_ = 1;
+        return Button::None;
+    }
+    if (stableCount_ < STABLE_POLLS) {
+        ++stableCount_;
+        return Button::None;
+    }
+    if (b == current_) {
+        return Button::None;
+    }
+
+    current_ = b;
+    return b;  // a new press, or None on release
+}
+
 esp_err_t Keypad::readRaw(int *raw)
 {
     return adc_oneshot_read(adc_, channel_, raw);
